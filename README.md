@@ -14,6 +14,8 @@ restore the correct client.
 ## Features
 
 - Adds a mouse-accessible minimize button to the Omarchy bar
+- Auto-restores a parked window when it is activated from outside the widget
+  (for example through an overview), so it can be minimized again
 - Shows every minimized window as an individual application icon and title chip
 - Displays a live, non-interactive window preview after hovering a chip briefly
 - Opens the real window as a centered, interactive Peek on right-click

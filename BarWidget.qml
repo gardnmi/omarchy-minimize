@@ -24,6 +24,9 @@ BarWidget {
   })
   readonly property var activeWindow: Hyprland.activeToplevel
   readonly property bool canMinimize: activeWindow !== null && !isManaged(activeWindow)
+  // Last focused non-special workspace; the destination when an externally
+  // activated shelf window has to leave the shelf (see autoRestoreActivatedWindow).
+  property string lastNormalWorkspace: ""
   property var pendingPreviewToplevel: null
   property Item pendingPreviewAnchor: null
   property var previewToplevel: null
@@ -113,6 +116,24 @@ BarWidget {
   function minimizeActive() {
     if (!canMinimize) return
     moveWindow(activeWindow, shelfWorkspace, false)
+  }
+
+  // Local fork extension: a parked window activated outside this widget (for
+  // example through the Exposé overview, which only focuses the window's
+  // workspace) stays a member of the shelf workspace, so its chip would remain
+  // and canMinimize would stay false forever. Treat activation as a restore:
+  // move the window onto the last normal workspace the user was viewing.
+  function autoRestoreActivatedWindow() {
+    var toplevel = root.activeWindow
+    if (!toplevel || !isMinimized(toplevel)) return
+    if (peekTransitionRunning || peekToplevel === toplevel) return
+    var destination = lastNormalWorkspace
+    if (!destination) {
+      var workspace = Hyprland.focusedWorkspace
+      if (workspace && String(workspace.name).indexOf("special:") !== 0) destination = String(workspace.name)
+    }
+    if (!destination) return
+    moveWindow(toplevel, destination, true)
   }
 
   function restore(toplevel) {
@@ -313,8 +334,9 @@ BarWidget {
   }
 
   function handleFocusedWorkspaceChanged() {
-    if (!peekToplevel || !peekVisible || peekTransitionRunning) return
     var workspace = Hyprland.focusedWorkspace
+    if (workspace && String(workspace.name).indexOf("special:") !== 0) lastNormalWorkspace = String(workspace.name)
+    if (!peekToplevel || !peekVisible || peekTransitionRunning) return
     if (workspace && workspace.name !== peekWorkspace) closePeek(peekToplevel)
   }
 
@@ -385,6 +407,8 @@ BarWidget {
       clearPeekState()
     }
   }
+
+  onActiveWindowChanged: root.autoRestoreActivatedWindow()
 
   Connections {
     target: Hyprland

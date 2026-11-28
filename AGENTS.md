@@ -23,6 +23,9 @@ after publication.
 - `special:omarchy-minimized` is the authoritative minimized-window shelf.
 - Minimize only the exact active Hyprland toplevel.
 - Restore only the exact address represented by the clicked chip.
+- Treat external activation of a parked toplevel (for example an overview
+  focusing its workspace) as a restore of that exact toplevel onto the last
+  focused non-special workspace, so it can be minimized again.
 - Restore onto `Hyprland.focusedWorkspace` at click time; do not remember or
   infer an original workspace.
 - Derive the minimized list from `Hyprland.toplevels.values`; do not poll
